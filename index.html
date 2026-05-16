@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Evaluación Dinámica · Edición y Organigramas · Banco 40 preguntas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2ff 0%, #fef7e0 100%);
+            font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .exam-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(1px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            padding: 1.8rem;
+            transition: all 0.2s;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 4px solid #f39c12;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1a5f7a, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .badge-pool {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            background: #ede7f6;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            border: none;
+            font-weight: 700;
+            padding: 0.65rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: #1e6f9f;
+            color: white;
+        }
+        .btn-primary:hover { background: #0f5a84; transform: scale(1.02); }
+
+        .btn-warning {
+            background: #e67e22;
+            color: white;
+        }
+        .btn-warning:hover { background: #d35400; }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover { background: #1e8449; }
+
+        .score-panel {
+            background: #fef5e7;
+            border-radius: 1.2rem;
+            padding: 0.7rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            font-weight: 700;
+            border-left: 6px solid #f39c12;
+        }
+
+        .questions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+            border-left: 8px solid #3498db;
+            transition: all 0.1s;
+        }
+
+        .question-card.correct-highlight {
+            border-left-color: #2ecc71;
+            background: #f0fff4;
+        }
+        .question-card.incorrect-highlight {
+            border-left-color: #e74c3c;
+            background: #fff6f5;
+        }
+
+        .q-text {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1e2a47;
+            margin-bottom: 1rem;
+            padding-right: 0.5rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin: 0.8rem 0 0.5rem 0;
+        }
+
+        .opt-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            cursor: pointer;
+            padding: 0.5rem 0.8rem;
+            border-radius: 1rem;
+            background: #fefaf5;
+            border: 1.5px solid #e2dcd5;
+            transition: 0.1s;
+        }
+        .opt-item:hover {
+            background: #fff3e8;
+            border-color: #f39c12;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid #e67e22;
+            border-radius: 50%;
+            margin-top: 0.15rem;
+            background: white;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            background-color: #e67e22;
+            box-shadow: inset 0 0 0 3px white;
+            border-color: #e67e22;
+        }
+
+        .opt-item label {
+            font-weight: 500;
+            font-size: 0.93rem;
+            line-height: 1.4;
+            color: #2c3e66;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .results-area {
+            margin-top: 1.8rem;
+            background: #fff7e8;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            border: 2px solid #ffb347;
+            display: none;
+        }
+        .results-area h3 {
+            color: #b45f06;
+            margin-bottom: 0.5rem;
+        }
+        .result-summary {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 0.5rem;
+        }
+        .result-detail {
+            max-height: 260px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+        .result-item {
+            padding: 0.3rem;
+            border-bottom: 1px solid #ffdd99;
+            display: flex;
+            gap: 8px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1.5rem;
+            color: #b38f5a;
+        }
+
+        @media (max-width: 700px) {
+            .exam-container { padding: 1rem; }
+            .q-text { font-size: 0.95rem; }
+            .btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="exam-container">
+    <div class="header">
+        <h1>✍️ Evaluación adaptativa · Edición Digital + Organigramas</h1>
+        <div style="font-size:0.8rem; color:#e67e22;">Banco de 40 preguntas (20 Edición + 20 Organigramas) | 10 preguntas aleatorias por examen</div>
+    </div>
+
+    <div class="badge-pool">
+        <span>📚 Banco total: <strong>40 preguntas</strong></span>
+        <span>🎲 Examen actual: <strong id="examLengthDisplay">10 preguntas</strong></span>
+        <span>🔄 Opciones mezcladas en cada versión → evita memorización</span>
+    </div>
+
+    <div class="action-bar">
+        <button id="newRandomExamBtn" class="btn btn-primary">🎲 Nuevo examen (10 preguntas)</button>
+        <button id="reshuffleOptionsBtn" class="btn btn-warning">🔀 Mezclar opciones (mismas preguntas)</button>
+        <button id="gradeExamBtn" class="btn btn-success">✅ Corregir y puntuar</button>
+    </div>
+
+    <div class="score-panel" id="liveStatsPanel">
+        <span>📋 Respuestas registradas: <span id="answeredCount">0</span> / <span id="totalQuestionsDisplay">10</span></span>
+        <span>⭐ Puntuación actual: <span id="currentScorePreview">0</span> pts</span>
+        <span>🎯 Cada acierto = 1 punto (máx 10)</span>
+    </div>
+
+    <div id="questionsRenderArea" class="questions-grid">
+        <div style="text-align:center; padding:2rem;">Cargando evaluación...</div>
+    </div>
+
+    <div id="resultsPanel" class="results-area"></div>
+    <footer>📌 Selecciona una opción por pregunta. <strong>Nuevo examen</strong> elige 10 preguntas distintas del banco. <strong>Mezclar opciones</strong> reordena las alternativas sin cambiar las preguntas. Al corregir se muestra puntuación y aciertos/fallos.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // BANCO DE 40 PREGUNTAS (unión de Edición Digital + Organigramas en Word)
+    // --------------------------------------------------------------
+    // 20 preguntas de Edición Digital de Textos
+    const edicionQuestions = [
+        { text: "Ante un bloque de texto plano que carece de guía visual para el ojo del lector, ¿cuál es el diagnóstico técnico prioritario según el material?",
+          options: ["Falta de interlineado doble para separar ideas.", "Ausencia de jerarquía visual y elementos de dinamismo.", "Necesidad de cambiar la fuente a una sin remates (Sans Serif).", "Exceso de palabras por párrafo que saturan el lienzo."],
+          correctLetter: "b" },
+        { text: "Para configurar un 'lienzo digital' que limite el área de lectura a una columna central estrecha, ¿qué ruta técnica es la correcta?",
+          options: ["Diseño > Bordes de página > Aplicar sangría de 5 cm.", "Disposición > Márgenes > Márgenes personalizados (5 cm izq/der).", "Vista > Configurar página > Reducir ancho de columna a 10 cm.", "Inicio > Párrafo > Aumentar sangría izquierda y derecha."],
+          correctLetter: "b" },
+        { text: "Se requiere aplicar un formato de 'Estandarte del Capitán' a un título. ¿Qué combinación de atributos técnicos define este estándar?",
+          options: ["Arial, 28pts, Negrita, Color Rojo.", "Times New Roman, 24pts, Cursiva, Color Naranja.", "Times New Roman, 28pts, Negrita, Color Rojo.", "Times New Roman, 28pts, Subrayado, Color Carmesí."],
+          correctLetter: "c" },
+        { text: "Al configurar un borde para el título principal, ¿cuál es la especificación técnica exacta para obtener una 'precisión milimétrica'?",
+          options: ["Línea continua, color negro, ancho de 1 pto.", "Línea intermitente, color gris oscuro, ancho de ½ pto.", "Línea intermitente, color negro, ancho de ½ pto.", "Línea punteada, color negro, ancho de ¾ pto."],
+          correctLetter: "c" },
+        { text: "Desde una perspectiva pedagógica, ¿por qué se opta por la 'Negrita' (N) en la premisa principal de una historia?",
+          options: ["Para simular un cambio de tono o una voz narrativa distinta.", "Para aumentar el grosor del trazo y anclar la atención del lector.", "Para marcar una importancia directa sobre conceptos técnicos.", "Para delimitar el espacio físico del párrafo introductorio."],
+          correctLetter: "b" },
+        { text: "Si un editor desea 'unificar un bloque temático' visualmente sin alterar el grosor de la fuente, ¿qué herramienta debe usar según la matriz de navegación?",
+          options: ["Negrita (Ctrl + N).", "Subrayado (Ctrl + S).", "Color de Fuente (Menú Desplegable).", "Sombreado (Bote de pintura)."],
+          correctLetter: "c" },
+        { text: "Un párrafo describe un giro dramático o un cambio de voz. Técnicamente, ¿cuál es el estilo de fuente recomendado?",
+          options: ["Versalitas para dar solemnidad.", "Cursiva para inclinar el texto y simular el cambio de tono.", "Negrita para resaltar la acción dramática.", "Subrayado para enfatizar la pérdida de un objeto."],
+          correctLetter: "b" },
+        { text: "En la edición del cuarto párrafo (caos en alta mar), se requiere aislar palabras individuales para aplicar formatos distintos. ¿Cuál es la técnica de selección más eficiente?",
+          options: ["Arrastrar el ratón desde la primera hasta la última letra.", "Hacer triple clic sobre la palabra para seleccionarla con su párrafo.", "Hacer doble clic sobre la palabra individual para aislarla.", "Usar Shift + Flechas de dirección para una selección carácter por carácter."],
+          correctLetter: "c" },
+        { text: "Para el cierre de la historia (retiro dorado), se solicita un 'cuadro de resalte' complejo. ¿Qué tres herramientas deben combinarse?",
+          options: ["Bordes externos, Sombreado amarillo y Fuente naranja.", "Bordes de página, Sombreado naranja y Fuente amarilla.", "Bordes de cuadro, Degradado amarillo y Fuente negra.", "Bordes internos, Sombreado amarillo y Negrita naranja."],
+          correctLetter: "a" },
+        { text: "Según la 'Matriz de herramientas', ¿qué comando de teclado debería usar un usuario para marcar 'importancia directa' rápidamente?",
+          options: ["Ctrl + K.", "Ctrl + I.", "Ctrl + S.", "Ctrl + B."],
+          correctLetter: "c" },
+        { text: "Durante el diagnóstico de un documento, observa que el texto no 'da vida a la leyenda'. ¿Qué elementos técnicos faltan según la conclusión de la misión?",
+          options: ["Solo corrección ortográfica y gramatical.", "Uso intencional de tipografía, color y espacio.", "Inserción de imágenes de alta resolución y gráficos.", "Ajuste de márgenes y cambio de idioma del corrector."],
+          correctLetter: "b" },
+        { text: "Usted necesita aplicar un borde a un párrafo, pero el icono de la interfaz muestra varias opciones. ¿Cuál es la ruta correcta para un borde que 'delimite y enmarque' todo el contorno?",
+          options: ["Menú de Bordes > Borde inferior.", "Menú de Bordes > Bordes externos.", "Menú de Bordes > Línea horizontal.", "Menú de Bordes > Bordes internos."],
+          correctLetter: "b" },
+        { text: "Si el objetivo es 'anclar la atención' en el primer párrafo, pero el usuario aplica 'Cursiva' por error, ¿qué fallo de diagnóstico se ha cometido?",
+          options: ["Se ha priorizado la importancia directa sobre el peso visual.", "Se ha confundido la unificación temática con el anclaje de atención.", "Se ha aplicado un estilo que simula cambio de voz en lugar de aumentar el grosor del trazo.", "Se ha omitido el uso del color para categorizar la introducción."],
+          correctLetter: "c" },
+        { text: "En el flujo de trabajo para configurar márgenes, ¿cuál es el paso previo indispensable antes de ajustar los valores numéricos a 5 cm?",
+          options: ["Seleccionar todo el texto con Ctrl + E.", "Ir a la pestaña de 'Disposición'.", "Cambiar la orientación de la página a horizontal.", "Abrir el menú de 'Bordes y Sombreado'."],
+          correctLetter: "b" },
+        { text: "Se desea aplicar un formato al término 'tiburón' dentro de un párrafo. Según el material, ¿qué formato específico le corresponde a esta palabra en la 'edición de precisión'?",
+          options: ["Negrita.", "Cursiva.", "Subrayado.", "Color Rojo."],
+          correctLetter: "c" },
+        { text: "¿Qué herramienta de la interfaz se representa con un 'Bote de pintura' y cuál es su función técnica?",
+          options: ["Color de Fuente; cambia el color de los caracteres.", "Sombreado; crea bloques visuales de resalte.", "Bordes; delimita el espacio del párrafo.", "Resaltador; marca texto como si fuera un marcador físico."],
+          correctLetter: "b" },
+        { text: "Al aplicar un borde intermitente al título, ¿en qué pestaña de la ventana 'Bordes y Sombreado' debe trabajar el usuario para asegurar que afecte solo al texto y no a toda la página?",
+          options: ["Bordes de página.", "Sombreado.", "Bordes.", "Diseño."],
+          correctLetter: "c" },
+        { text: "Si se aplica la regla del tercer párrafo a un texto sobre un volcán, ¿qué combinación visual resultará?",
+          options: ["Texto naranja con bordes amarillos.", "Texto en negrita y color rojo.", "Texto inclinado (cursiva) de color verde.", "Texto subrayado en fuente Times New Roman."],
+          correctLetter: "c" },
+        { text: "¿Cuál es la diferencia funcional entre 'Subrayado' y 'Bordes' según la matriz técnica?",
+          options: ["El subrayado enmarca el espacio y el borde marca importancia.", "El subrayado marca importancia directa y el borde delimita/enmarca el espacio.", "El subrayado cambia el tono de voz y el borde aumenta el peso del trazo.", "No hay diferencia; ambos se usan para resaltar bloques de texto."],
+          correctLetter: "b" },
+        { text: "Un documento editado siguiendo toda la guía resulta en una 'experiencia de lectura dinámica'. ¿Qué cambio fundamental ocurrió desde el inicio?",
+          options: ["Se eliminó la mitad del texto para hacerlo más corto.", "Se transformó un bloque de texto plano mediante reglas de formato específicas.", "Se cambiaron todos los verbos a tiempo presente.", "Se añadieron ilustraciones automáticas mediante inteligencia artificial."],
+          correctLetter: "b" }
+    ];
+
+    // 20 preguntas de Organigramas en Word
+    const organigramaQuestions = [
+        { text: "Durante la Fase 1 (Estructurar), un usuario decide utilizar formas de la categoría 'Formas básicas' en lugar de 'Diagrama de flujo'. ¿Cuál es la implicación técnica más crítica según el estándar de la guía?",
+          options: ["Las formas no permitirán la inserción de texto mediante clic derecho.", "Se pierde la semántica visual técnica que asigna roles específicos a cada geometría.", "Los conectores de la sección 'Líneas' no se anclarán a los nodos de las formas.", "El 'Marco contenedor' no podrá rodear formas que no sean de flujo."],
+          correctLetter: "b" },
+        { text: "Al representar a un Supervisor de nivel intermedio, se elige erróneamente la forma 'Documento'. ¿Qué error de diagnóstico se está cometiendo?",
+          options: ["Confundir un rol operativo con uno de nivel directivo.", "Utilizar una forma que no pertenece a la familia de 'Diagramas de flujo'.", "Asignar una simbología de equipo operativo a una función de supervisión/decisión.", "Error en la Fase 3 de estilización por no usar el color adecuado."],
+          correctLetter: "c" },
+        { text: "Un organigrama presenta todas sus cajas en azul, dificultando la distinción entre la Dirección y los Departamentos. ¿En qué fase falló el diseño?",
+          options: ["Fase 2: Informar.", "Fase 3: Estilizar.", "Fase 4: Enmarcar.", "Fase 1: Estructurar."],
+          correctLetter: "b" },
+        { text: "Al realizar el 'Paso Oculto' en la Fase 3, el usuario nota que las líneas de conexión se cruzan de forma desordenada. ¿Qué funcionalidad de Word se recomienda usar para corregir esto sin redibujar?",
+          options: ["Cambiar el 'Contorno de forma' a un grosor mayor.", "Reajustar la posición de las formas mediante clic y arrastre.", "Aplicar 'Sin relleno' a todas las formas para ver los nodos.", "Usar el botón 'Traer al frente' en el marco contenedor."],
+          correctLetter: "b" },
+        { text: "El paso final de la Fase 4 consiste en crear un 'Marco Contenedor Invisible'. Si el usuario aplica 'Sin contorno' pero olvida aplicar 'Sin relleno', ¿qué problema técnico enfrentará?",
+          options: ["El organigrama desaparecerá visualmente.", "No podrá seleccionar o editar las formas que quedaron debajo del cuadro.", "Los conectores se desvincularán de las formas internas.", "El archivo no podrá guardarse en formato .docx."],
+          correctLetter: "b" },
+        { text: "¿Cuál es la razón técnica para asignar el 'Trapezoide' tanto a la Dirección como a los Departamentos en la jerarquía visual?",
+          options: ["Porque ambas áreas utilizan el mismo código de color en la Fase 3.", "Para mantener la uniformidad estética en la parte superior del diagrama.", "Porque ambas representan niveles de mando y estructura organizacional principal.", "Para facilitar la conexión con los rombos de supervisión."],
+          correctLetter: "c" },
+        { text: "Un usuario intenta escribir el nombre de un departamento pulsando la tecla 'Enter' tras seleccionar una forma, pero no sucede nada. ¿Cuál es el diagnóstico correcto?",
+          options: ["La forma está bloqueada por el marco invisible de la Fase 4.", "No se ha realizado la acción de 'Clic derecho > Agregar texto'.", "El color de la fuente es igual al 'Relleno de forma'.", "La forma elegida no es de la familia 'Diagrama de flujo'."],
+          correctLetter: "b" },
+        { text: "Si un organigrama carece de 'Jerarquía Visual', ¿cuál de los siguientes elementos técnicos de la Fase 3 falta con mayor probabilidad?",
+          options: ["El uso de conectores de la sección Líneas.", "El texto descriptivo del rol en cada caja.", "El uso estratégico del color para diferenciar niveles.", "El marco rectangular sin fondo."],
+          correctLetter: "c" },
+        { text: "Al revisar la 'Lista de comprobación' (Checklist), se observa que las cajas operativas tienen forma de trapezoide. ¿Por qué se consideraría un error técnico?",
+          options: ["Porque los equipos operativos no deben tener color de relleno.", "Porque se está duplicando la forma asignada a la Dirección.", "Porque la forma técnica para equipos operativos es 'Documento'.", "Porque el trapezoide solo debe usarse en la Fase 1."],
+          correctLetter: "c" },
+        { text: "¿Cuál es la función principal del 'Marco contenedor general (sin fondo)' mencionado en la Meta Visual?",
+          options: ["Servir de límite visual para el diseño y permitir el movimiento del bloque completo.", "Cambiar automáticamente el color de todas las formas internas.", "Actuar como una máscara para ocultar errores de alineación.", "Permitir que el archivo se guarde como 'Práctica Nº9'."],
+          correctLetter: "a" },
+        { text: "En la Fase 1, se recomienda 'Dibujar sin miedo'. ¿Qué principio técnico de Word sustenta esta recomendación?",
+          options: ["Word corrige automáticamente la posición de las formas al insertar el texto.", "Las formas se auto-alinean al grupo de 'Diagrama de flujo'.", "La posición exacta es irrelevante inicialmente porque las formas son desplazables y alineables a posteriori.", "El marco invisible ajustará las proporciones al final."],
+          correctLetter: "c" },
+        { text: "¿Qué diferencia técnica existe entre 'Relleno de forma' y 'Contorno de forma' al estiliar un organigrama?",
+          options: ["El relleno solo aplica a la Dirección y el contorno a los departamentos.", "El relleno da color al interior, mientras que el contorno cambia la línea exterior.", "El relleno se aplica en la Fase 3 y el contorno en la Fase 4.", "El contorno es necesario para el marco invisible, pero el relleno no."],
+          correctLetter: "b" },
+        { text: "Un usuario desea conectar un 'Departamento' con su 'Equipo 1'. ¿Dónde debe localizar técnicamente la herramienta de enlace?",
+          options: ["Insertar > Formas > Diagrama de flujo.", "Insertar > Formas > Líneas.", "Formato de forma > Estilos de forma.", "Insertar > Iconos > Conexiones."],
+          correctLetter: "b" },
+        { text: "Durante la Fase 2, se inserta el texto 'Supervisor' en un Rombo. Técnicamente, ¿qué representa esta combinación de forma y texto?",
+          options: ["Un nivel operativo de ejecución.", "Un nivel de decisión o nivel intermedio.", "La dirección general de la empresa.", "Un departamento administrativo."],
+          correctLetter: "b" },
+        { text: "Se ha terminado el diseño, pero al intentar mover el organigrama, las formas se desplazan individualmente. ¿Qué elemento de la Fase 4 falta o fue mal implementado?",
+          options: ["El uso de conectores de la sección Líneas.", "El marco contenedor rectangular.", "El guardado en formato .docx.", "La aplicación de colores de relleno."],
+          correctLetter: "b" },
+        { text: "¿Por qué es fundamental que el marco contenedor de la Fase 4 sea 'Sin relleno'?",
+          options: ["Para reducir el peso del archivo .docx final.", "Para que el color de fondo de la hoja de Word no cambie.", "Para que el marco no oculte el organigrama y permita ver el trabajo debajo.", "Porque el estándar de 'Diagramas de flujo' prohíbe los fondos sólidos."],
+          correctLetter: "c" },
+        { text: "Al diagnosticar un organigrama que se ve 'plano' y sin profundidad profesional, el manual sugiere actuar sobre los conectores. ¿Cuál es el 'Paso Oculto'?",
+          options: ["Cambiar el color de los conectores a blanco.", "Usar conectores para enlazar los equipos y establecer jerarquía.", "Convertir los conectores en formas de 'Documento'.", "Eliminar los conectores y usar solo el marco invisible."],
+          correctLetter: "b" },
+        { text: "En el proceso de guardado, el profesor hace una nota específica sobre el nombre del archivo. ¿Cuál es el requisito para mantener el orden lógico?",
+          options: ["Guardarlo siempre como 'P8.docx'.", "Guardarlo como 'Apellido_Nombre_P9.docx'.", "Usar el nombre 'Organigrama_Profesional.pdf'.", "No incluir el apellido para mantener el anonimato técnico."],
+          correctLetter: "b" },
+        { text: "¿Cuál es la secuencia lógica correcta del 'Plan de Acción' para evitar retrabajos técnicos?",
+          options: ["Estilizar > Informar > Estructurar > Enmarcar.", "Estructurar > Informar > Estilizar > Enmarcar.", "Enmarcar > Estructurar > Informar > Estilizar.", "Estructurar > Estilizar > Informar > Enmarcar."],
+          correctLetter: "b" },
+        { text: "Si un usuario decide usar la forma 'Trapezoide' para un equipo operativo porque 'le gusta más', ¿qué principio de la guía está violando?",
+          options: ["El principio de 'Dibuja sin miedo' de la Fase 1.", "El uso de la familia 'Diagrama de flujo'.", "La anatomía técnica del organigrama que asigna roles a formas.", "El proceso de enmarcado invisible de la Fase 4."],
+          correctLetter: "c" }
+    ];
+
+    // Unir ambos bancos
+    const MASTER_BANK = [...edicionQuestions, ...organigramaQuestions];
+    console.assert(MASTER_BANK.length === 40, "El banco debe tener 40 preguntas");
+
+    // Enriquecer cada pregunta con el texto correcto de la opción (para comparar después de mezclar)
+    function enrichWithCorrectText(q) {
+        const letters = ['a', 'b', 'c', 'd'];
+        const idx = letters.indexOf(q.correctLetter);
+        const correctText = q.options[idx];
+        return { ...q, correctAnswerText: correctText };
+    }
+
+    const enrichedBank = MASTER_BANK.map(q => enrichWithCorrectText(q));
+
+    // ----- ESTADO GLOBAL -----
+    let currentExamQuestions = [];        // { base, shuffledOptions, correctAnswerText }
+    let userSelections = [];              // respuestas actuales (texto de opción)
+    let graded = false;
+
+    // Elementos DOM
+    const renderArea = document.getElementById('questionsRenderArea');
+    const newExamBtn = document.getElementById('newRandomExamBtn');
+    const reshuffleBtn = document.getElementById('reshuffleOptionsBtn');
+    const gradeBtn = document.getElementById('gradeExamBtn');
+    const answeredSpan = document.getElementById('answeredCount');
+    const previewScoreSpan = document.getElementById('currentScorePreview');
+    const totalQSpan = document.getElementById('totalQuestionsDisplay');
+    const resultsPanelDiv = document.getElementById('resultsPanel');
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function selectRandomQuestions(n) {
+        const shuffled = shuffleArray([...enrichedBank]);
+        return shuffled.slice(0, n);
+    }
+
+    function buildShuffledVersion(baseQ) {
+        const shuffledOpts = shuffleArray([...baseQ.options]);
+        return {
+            base: baseQ,
+            shuffledOptions: shuffledOpts,
+            correctAnswerText: baseQ.correctAnswerText
+        };
+    }
+
+    function generateBrandNewExam() {
+        const randomQs = selectRandomQuestions(10);
+        currentExamQuestions = randomQs.map(q => buildShuffledVersion(q));
+        userSelections = new Array(10).fill(null);
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        renderExam();
+        updateStats();
+    }
+
+    function reshuffleCurrentOptions() {
+        if (!currentExamQuestions.length) return;
+        currentExamQuestions = currentExamQuestions.map(item => {
+            const freshShuffle = shuffleArray([...item.base.options]);
+            return {
+                base: item.base,
+                shuffledOptions: freshShuffle,
+                correctAnswerText: item.base.correctAnswerText
+            };
+        });
+        userSelections = new Array(10).fill(null);
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        renderExam();
+        updateStats();
+    }
+
+    function updateStats() {
+        const answered = userSelections.filter(s => s !== null).length;
+        answeredSpan.textContent = answered;
+        let preview = 0;
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            if (userSelections[i] && userSelections[i] === currentExamQuestions[i].correctAnswerText) preview++;
+        }
+        previewScoreSpan.textContent = preview;
+    }
+
+    function handleAnswerChange(qIndex, selectedText) {
+        userSelections[qIndex] = selectedText;
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        updateStats();
+        renderExam();
+    }
+
+    function gradeAndShowResults() {
+        if (!currentExamQuestions.length) return;
+        let correctCount = 0;
+        const details = [];
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            const userOpt = userSelections[i];
+            const isCorrect = (userOpt && userOpt === currentExamQuestions[i].correctAnswerText);
+            if (isCorrect) correctCount++;
+            const status = isCorrect ? '✅' : '❌';
+            const userShow = userOpt ? (userOpt.length > 60 ? userOpt.substring(0,60)+'…' : userOpt) : '—';
+            const correctShow = currentExamQuestions[i].correctAnswerText.length > 60 ? currentExamQuestions[i].correctAnswerText.substring(0,60)+'…' : currentExamQuestions[i].correctAnswerText;
+            details.push(`${status} Pregunta ${i+1}: Tu respuesta: ${userShow} | Correcta: ${correctShow}`);
+        }
+        const percent = Math.round((correctCount/10)*100);
+        resultsPanelDiv.innerHTML = `
+            <h3>📋 Resultado oficial</h3>
+            <div class="result-summary">🎯 Aciertos: ${correctCount} de 10 (${percent}%) → Puntuación: ${correctCount} punto(s)</div>
+            <div class="result-detail">${details.map(d => `<div class="result-item">${d}</div>`).join('')}</div>
+            <button id="closeResultsBtn" style="margin-top:12px; background:#e67e22; color:white; border:none; padding:6px 16px; border-radius:40px; cursor:pointer;">✖ Cerrar resumen</button>
+        `;
+        resultsPanelDiv.style.display = 'block';
+        document.getElementById('closeResultsBtn')?.addEventListener('click', () => {
+            resultsPanelDiv.style.display = 'none';
+        });
+        graded = true;
+        renderExam();
+    }
+
+    function renderExam() {
+        if (!currentExamQuestions.length) {
+            renderArea.innerHTML = '<div style="padding:2rem; text-align:center;">⚠️ No hay preguntas. Genera un nuevo examen.</div>';
+            return;
+        }
+        let html = '';
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            const qData = currentExamQuestions[i];
+            const selected = userSelections[i];
+            const isGradedCorrect = (graded && selected === qData.correctAnswerText);
+            const isGradedWrong = (graded && selected !== null && selected !== qData.correctAnswerText);
+            let addClass = '';
+            if (graded && isGradedCorrect) addClass = 'correct-highlight';
+            if (graded && isGradedWrong) addClass = 'incorrect-highlight';
+
+            html += `<div class="question-card ${addClass}" data-qidx="${i}">
+                        <div class="q-text">${i+1}. ${escapeHtml(qData.base.text)}</div>
+                        <div class="options-list">`;
+            for (let optIdx = 0; optIdx < qData.shuffledOptions.length; optIdx++) {
+                const optText = qData.shuffledOptions[optIdx];
+                const radioId = `q_${i}_opt_${optIdx}`;
+                const isChecked = (selected === optText);
+                const prefix = String.fromCharCode(65+optIdx);
+                html += `<div class="opt-item" data-opt-text="${escapeHtml(optText)}">
+                            <input type="radio" name="question_${i}" id="${radioId}" value="${escapeHtml(optText)}" ${isChecked ? 'checked' : ''}>
+                            <label for="${radioId}"><strong>${prefix}.</strong> ${escapeHtml(optText)}</label>
+                         </div>`;
+            }
+            if (graded && selected && selected !== qData.correctAnswerText) {
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#e74c3c;">⚠️ Incorrecto. Respuesta correcta: ${escapeHtml(qData.correctAnswerText)}</div>`;
+            } else if (graded && selected && selected === qData.correctAnswerText) {
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#2ecc71;">✓ Correcto (+1 punto)</div>`;
+            } else if (graded && !selected) {
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#e67e22;">❓ Sin respuesta (0 puntos)</div>`;
+            }
+            html += `</div></div>`;
+        }
+        renderArea.innerHTML = html;
+
+        // Bind eventos
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            const radios = document.querySelectorAll(`input[name="question_${i}"]`);
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    handleAnswerChange(i, e.target.value);
+                });
+            });
+            const optDivs = document.querySelectorAll(`.question-card[data-qidx="${i}"] .opt-item`);
+            optDivs.forEach(div => {
+                div.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'INPUT') {
+                        const inp = div.querySelector('input');
+                        if (inp && !inp.checked) {
+                            inp.checked = true;
+                            handleAnswerChange(i, inp.value);
+                        }
+                    }
+                });
+            });
+        }
+        totalQSpan.textContent = currentExamQuestions.length;
+        updateStats();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Eventos principales
+    newExamBtn.addEventListener('click', () => generateBrandNewExam());
+    reshuffleBtn.addEventListener('click', () => reshuffleCurrentOptions());
+    gradeBtn.addEventListener('click', () => gradeAndShowResults());
+
+    generateBrandNewExam();
+</script>
+</body>
+</html>
